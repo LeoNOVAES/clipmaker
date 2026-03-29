@@ -10,6 +10,11 @@ jobs:
     runs-on: self-hosted 
 
     steps:
+      - name: 🧹 Fix Permissions
+        run: |
+          sudo chown -R $USER:$USER /home/leandromaster/github/actions-runner-clipmaker/_work/clipmaker/clipmaker/
+        continue-on-error: true
+
       - name: 📥 Downlaod last version
         uses: actions/checkout@v4
 
