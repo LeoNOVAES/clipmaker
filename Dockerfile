@@ -17,8 +17,8 @@ RUN npm install --production
 
 COPY . .
 
-RUN mkdir -p artifacts
+RUN mkdir -p /app/artifacts && chown -R node:node /app/artifacts
 
-EXPOSE 3000
+EXPOSE 3001
 
 CMD ["npm", "start"]
