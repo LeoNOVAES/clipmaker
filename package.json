@@ -2,11 +2,9 @@
       "name": "clipmaker-api",
       "type": "commonjs",
       "version": "1.0.0",
-      "main": "dist/index.js",
+      "main": "src/api/server.js",
       "scripts": {
-            "build": "tsc", 
-            "start": "node dist/index.js",
-            "dev": "ts-node-dev --respawn --transpile-only src/index.js"
+            "start": "node src/api/server.js"
       },
       "devDependencies": {
       "typescript": "^5.0.0",

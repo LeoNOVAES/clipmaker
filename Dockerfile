@@ -1,32 +1,18 @@
-# Estágio 1: Build
-FROM node:20-alpine AS builder
-
-WORKDIR /app
-
-# Copia arquivos de dependências
-COPY package*.json ./
-
-# Instala TODAS as dependências (incluindo as de desenvolvimento para fazer o build)
-RUN npm install
-
-# Copia o restante do código
-COPY . .
-
-# Gera a pasta dist (executa o script de build do package.json)
-RUN npm run build
-
-# Estágio 2: Produção
 FROM node:20-alpine
+
 WORKDIR /app
 
-# Copia apenas o que é estritamente necessário para rodar
+# Copia apenas os arquivos de dependências primeiro (otimiza o cache do Docker)
 COPY package*.json ./
-COPY --from=builder /app/dist ./dist
 
-# Instala apenas as dependências de produção para manter a imagem leve
+# Instala apenas dependências de produção
 RUN npm install --production
 
-# Define a porta (ajuste se necessário)
-EXPOSE 3001
+# Copia o restante dos arquivos (incluindo a pasta src, config, etc)
+COPY . .
 
+# Expõe a porta que seu app usa
+EXPOSE 3000
+
+# Inicia o app direto da src
 CMD ["npm", "start"]
