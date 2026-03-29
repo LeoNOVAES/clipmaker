@@ -1,0 +1,40 @@
+name: Deploy no Servidor Interno
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted 
+
+    steps:
+      - name: 📥 Downlaod last version
+        uses: actions/checkout@v4
+
+      - name: 🔐 Criar channels files dinamicamente
+        run: |
+          mkdir -p config/channel/aniacortes
+          echo '${{ secrets.ANIMACORTES_INFO_JSON }}' > config/channel/animacortes/info.json
+          echo '${{ secrets.ANIMACORTES_YOUTUBE_AUTH_JSON }}' > config/channel/animacortes/auth/youtube/auth_youtube.json
+          echo '${{ secrets.ANIMACORTES_AUTH_TOKEN }}' > config/channel/animacortes/auth/youtube/token.json
+          
+          echo '${{ secrets.RESPAWNTV_INFO_JSON }}' > config/channel/animacortes/info.json
+          echo '${{ secrets.RESPAWNTV_YOUTUBE_AUTH_JSON }}' > config/channel/animacortes/auth/youtube/auth_youtube.json
+          echo '${{ secrets.RESPAWNTV_AUTH_TOKEN }}' > config/channel/animacortes/auth/youtube/token.json
+  
+      - name: 🔐 Criar arquivo .env dinamicamente
+        run: |
+          echo "MONGO_URL=${{ secrets.MONGO_URL }}" >> .env
+          echo "REDIS_URL=${{ secrets.REDIS_URL }}" >> .env
+          echo "REDIS_PORT=${{ secrets.REDIS_PORT }}" >> .env
+          echo "GOOGLE_KEY=${{ secrets.GOOGLE_KEY }}" >> .env
+  
+      - name: 🚀 Run containers (Build & Run)
+        run: |
+          # O comando abaixo vai construir as imagens (usando seus Dockerfiles) e subir os serviços
+          docker compose -f docker-compose.yml up -d --build
+          
+      - name: 🧹 Clean old images
+        run: docker image prune -f

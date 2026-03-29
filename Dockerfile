@@ -1,28 +1,16 @@
-FROM node:20-slim
-
-# Instala dependências de sistema (Python, FFmpeg, Curl)
-RUN apt-get update && apt-get install -y \
-    python3 \
-    python3-pip \
-    python3-venv \
-    ffmpeg \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
-
-# Instala o yt-dlp globalmente
-RUN curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp \
-    && chmod a+rx /usr/local/bin/yt-dlp
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Copia os arquivos de dependências
 COPY package*.json ./
-RUN npm install
+RUN npm install --production
 
-# Copia o restante do código
 COPY . .
 
-# Expõe a porta da API
-EXPOSE 3001
+FROM node:20-alpine
+WORKDIR /app
+
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app ./
 
 CMD ["npm", "start"]
