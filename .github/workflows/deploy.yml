@@ -14,10 +14,16 @@ jobs:
         run: |
           # Isso limpa a pasta antes do checkout tentar mexer nela
           sudo rm -rf ${{ github.workspace }}/artifacts || true
-          mkdir -p artifacts
-          sudo chown -R $USER:$USER artifacts
-          sudo chmod -R 775 artifacts
-
+          
+          # 1. Garante que as pastas existam
+          mkdir -p artifacts node_modules
+          
+          # 2. Muda o DONO de tudo para o seu usuário (leandromaster)
+          # O sudo aqui é necessário porque as pastas atuais pertencem ao root
+          sudo chown -R $USER:$USER .
+          
+          # 3. Dá permissão total de escrita para evitar qualquer EACCES
+          sudo chmod -R 777 artifacts node_modules
       - name: 📥 Downlaod last version
         uses: actions/checkout@v4
 

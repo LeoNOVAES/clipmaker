@@ -3,21 +3,28 @@ version: '3.8'
 services:
   app:
     build: .
-    user: "${UID:-1000}:${GID:-1000}"
+    # Forçamos o usuário 1000:1000 para coincidir com o leandromaster do i5
+    user: "1000:1000"
     container_name: clipmaker_app
     restart: always
     ports:
       - "3001:3001"
     volumes:
-      - .:/app
-      - /app/node_modules
-      - ./artifacts:/app/artifacts
-      - ./config:/app/config
-      - .env:/app/.env
+      # Removi o "." direto para evitar conflito de permissão global
+      - ./src:/app/src:z
+      - ./package.json:/app/package.json:z
+      - ./package-lock.json:/app/package-lock.json:z
+      # Volumes críticos com a flag :z (ajuste de contexto SELinux/ACL)
+      - ./artifacts:/app/artifacts:z
+      - ./config:/app/config:ro
+      - .env:/app/.env:z
+      # Remova a linha "- /app/node_modules", deixe o Docker usar o do build
     depends_on:
       - mongodb
       - redis
-  # MongoDB: Armazena os Jobs, Stages e metadados dos Clips
+    environment:
+      - NODE_ENV=production
+
   mongodb:
     image: mongo:latest
     container_name: clipmaker_mongo
@@ -27,7 +34,6 @@ services:
     volumes:
       - mongo_data:/data/db
 
-  # Redis: Motor de mensageria para o BullMQ
   redis:
     image: redis:7-alpine
     container_name: clipmaker_redis
