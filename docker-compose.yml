@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # app:
+  #   build: .
+  #   container_name: clipmaker_app
+  #   restart: always
+  #   ports:
+  #     - "3001:3001"
+  #   environment:
+  #     - MONGO_URI=mongodb://mongodb:27017/clipmaker
+  #     - REDIS_HOST=redis
+  #     - REDIS_PORT=6379
+  #     - GEMINI_API_KEY=${GEMINI_API_KEY}
+  #   volumes:
+  #     - .:/app
+  #     - /app/node_modules
+  #     - ./artifacts:/app/artifacts
+  #   depends_on:
+  #     - mongodb
+  #     - redis
+    # Se for usar GPU dentro do Docker, descomente as linhas abaixo:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+  # MongoDB: Armazena os Jobs, Stages e metadados dos Clips
+  mongodb:
+    image: mongo:latest
+    container_name: clipmaker_mongo
+    restart: always
+    ports:
+      - "27020:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # Redis: Motor de mensageria para o BullMQ
+  redis:
+    image: redis:7-alpine
+    container_name: clipmaker_redis
+    restart: always
+    ports:
+      - "6380:6379"
+
+volumes:
+  mongo_data:
