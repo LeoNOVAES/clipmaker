@@ -1,5 +1,17 @@
 {
+      "name": "clipmaker-api",
       "type": "commonjs",
+      "version": "1.0.0",
+      "main": "dist/index.js",
+      "scripts": {
+            "build": "tsc", 
+            "start": "node dist/index.js",
+            "dev": "ts-node-dev --respawn --transpile-only src/index.js"
+      },
+      "devDependencies": {
+      "typescript": "^5.0.0",
+      "@types/node": "^20.0.0"
+      },
       "dependencies": {
             "@google/generative-ai": "^0.24.1",
             "bullmq": "^5.71.1",
@@ -10,8 +22,5 @@
             "mongoose": "^9.3.3",
             "multer": "^2.1.1",
             "socket.io": "^4.8.3"
-      },
-      "scripts": {
-            "start": "node index.js"
       }
 }
