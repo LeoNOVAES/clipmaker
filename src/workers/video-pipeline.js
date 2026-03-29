@@ -45,7 +45,9 @@ const setupVideoPipelineWorker = (io) => {
                         [jobDoc.videoName, outputDir], 
                         io, 
                         jobId,
-                        'TRANSCRIBE'
+                        'TRANSCRIBE',
+                        process.env.PC_GAMER_IP,
+                        process.env.PC_GAMER_USER,
                     );
 
                     await updateStage(jobId, 'transcribe', 'SUCCESS');
