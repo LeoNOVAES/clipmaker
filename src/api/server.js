@@ -4,10 +4,17 @@ const { Server } = require('socket.io');
 const mongoose = require('mongoose');
 const videoRoutes = require('./videosRoutes');
 const { setupVideoPipelineWorker } = require('../workers/video-pipeline');
+const cors = require('cors');
 
 const app = express();
 const httpServer = createServer(app);
 app.use(express.json());
+
+// Permite conexões de qualquer lugar (útil para o Tailscale)
+app.use(cors({
+  origin: '*', 
+  methods: ['GET', 'POST']
+}));
 
 // 1. Socket.io para Logs em tempo real
 const io = new Server(httpServer, { cors: { origin: "*" } });
