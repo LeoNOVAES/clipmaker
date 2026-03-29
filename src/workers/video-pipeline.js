@@ -42,12 +42,10 @@ const setupVideoPipelineWorker = (io) => {
                     await updateStage(jobId, 'transcribe', 'RUNNING');
                     await execShellWithLogs(
                         'src/workers/transcriber/transcriber.sh', 
-                        [jobDoc.videoName, outputDir], 
+                        [jobDoc.videoName, outputDir, process.env.PC_GAMER_IP, process.env.PC_GAMER_USER], 
                         io, 
                         jobId,
                         'TRANSCRIBE',
-                        process.env.PC_GAMER_IP,
-                        process.env.PC_GAMER_USER,
                     );
 
                     await updateStage(jobId, 'transcribe', 'SUCCESS');
@@ -89,12 +87,10 @@ const setupVideoPipelineWorker = (io) => {
 
                     await execShellWithLogs(
                         'src/workers/editor/editor.sh', 
-                        [jobDoc.videoName, outputDir], 
+                        [jobDoc.videoName, outputDir, process.env.PC_GAMER_IP, process.env.PC_GAMER_USER], 
                         io, 
                         jobId,
                         'EDITOR',
-                        process.env.PC_GAMER_IP,
-                        process.env.PC_GAMER_USER,
                     );
         
                     io.to(jobId.toString()).emit('pipeline-log', {

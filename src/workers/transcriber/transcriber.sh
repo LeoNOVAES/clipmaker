@@ -10,6 +10,10 @@ PC_USER=$4
 
 # Opções para evitar travamentos de interação (yes/no)
 
+echo "IPPPPPPPPPPPPPPPPPP: $PC_IP"
+
+echo "PC_USER: $PC_USER"
+
 echo "📦 [1/4] Criando ambiente remoto no PC Gamer..."
 ssh $SSH_OPTS $PC_USER@$PC_IP "mkdir -p $PC_PROJECT_PATH/artifacts/$VIDEO_NAME"
 
