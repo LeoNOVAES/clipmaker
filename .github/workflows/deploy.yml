@@ -10,42 +10,43 @@ jobs:
     runs-on: self-hosted 
 
     steps:
-      - name: 🧹 Fix Permissions
+      - name: 📥 Download last version
+        uses: actions/checkout@v4
+
+      - name: 🧹 Fix Permissions & Setup
         run: |
-          # Isso limpa a pasta antes do checkout tentar mexer nela
-          sudo rm -rf ${{ github.workspace }}/artifacts || true
+          # Garante que a pasta de config existe
+          mkdir -p config/channels
           
-          # 1. Garante que as pastas existam
-          mkdir -p artifacts node_modules
-          
-          # 2. Muda o DONO de tudo para o seu usuário (leandromaster)
-          # O sudo aqui é necessário porque as pastas atuais pertencem ao root
+          # Garante que o Runner é dono da pasta atual para não travar no Docker
           sudo chown -R $USER:$USER .
           
-          # 3. Dá permissão total de escrita para evitar qualquer EACCES
-          sudo chmod -R 777 artifacts node_modules
-      - name: 📥 Downlaod last version
-        uses: actions/checkout@v4
+          # Garante que a pasta PERSISTENTE fora do runner exista e tenha permissão
+          # Isso evita o erro EACCES de vez
+          sudo mkdir -p /var/lib/clipmaker/artifacts
+          sudo chmod -R 777 /var/lib/clipmaker/artifacts
+          sudo chown -R $USER:$USER /var/lib/clipmaker/artifacts
 
       - name: 🔐 Criar channels files dinamicamente
         run: |
-          # 1. Criar TODAS as pastas necessárias de uma vez (-p garante a árvore completa)
+          # Criar subpastas específicas
           mkdir -p config/channels/animacortes/auth/youtube
-          mkdir -p config/channels/respawntv/auth/youtube # Supondo que o segundo canal tenha sua própria pasta
+          mkdir -p config/channels/respawntv/auth/youtube
           
-          # 2. Criar arquivos para animacortes
+          # Animacortes
           echo '${{ secrets.ANIMACORTES_INFO_JSON }}' > config/channels/animacortes/info.json
           echo '${{ secrets.ANIMACORTES_YOUTUBE_AUTH_JSON }}' > config/channels/animacortes/auth/youtube/auth_youtube.json
           echo '${{ secrets.ANIMACORTES_AUTH_TOKEN }}' > config/channels/animacortes/auth/youtube/token.json
           
-          # 3. Criar arquivos para respawntv
+          # RespawnTV
           echo '${{ secrets.RESPAWNTV_INFO_JSON }}' > config/channels/respawntv/info.json
           echo '${{ secrets.RESPAWNTV_YOUTUBE_AUTH_JSON }}' > config/channels/respawntv/auth/youtube/auth_youtube.json
           echo '${{ secrets.RESPAWNTV_AUTH_TOKEN }}' > config/channels/respawntv/auth/youtube/token.json
   
       - name: 🔐 Criar arquivo .env dinamicamente
         run: |
-          echo "MONGO_URL=${{ secrets.MONGO_URL }}" >> .env
+          # Usa > para limpar o arquivo e >> para adicionar as próximas linhas
+          echo "MONGO_URL=${{ secrets.MONGO_URL }}" > .env
           echo "REDIS_URL=${{ secrets.REDIS_URL }}" >> .env
           echo "REDIS_PORT=${{ secrets.REDIS_PORT }}" >> .env
           echo "GOOGLE_KEY=${{ secrets.GOOGLE_KEY }}" >> .env
@@ -56,8 +57,8 @@ jobs:
   
       - name: 🚀 Run containers (Build & Run)
         run: |
-          # O comando abaixo vai construir as imagens (usando seus Dockerfiles) e subir os serviços
-          docker compose -f docker-compose.yml up -d --build
+          # Sobe o stack usando o docker-compose
+          docker compose up -d --build
           
       - name: 🧹 Clean old images
         run: docker image prune -f

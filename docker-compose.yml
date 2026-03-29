@@ -4,21 +4,14 @@ services:
   app:
     build: .
     # Forçamos o usuário 1000:1000 para coincidir com o leandromaster do i5
-    user: "1000:1000"
     container_name: clipmaker_app
     restart: always
     ports:
       - "3001:3001"
     volumes:
-      # Removi o "." direto para evitar conflito de permissão global
-      - ./src:/app/src:z
-      - ./package.json:/app/package.json:z
-      - ./package-lock.json:/app/package-lock.json:z
-      # Volumes críticos com a flag :z (ajuste de contexto SELinux/ACL)
-      - ./artifacts:/app/artifacts:z
+      - /var/lib/clipmaker/artifacts:/app/artifacts:z
       - ./config:/app/config:ro
       - .env:/app/.env:z
-      # Remova a linha "- /app/node_modules", deixe o Docker usar o do build
     depends_on:
       - mongodb
       - redis
