@@ -35,6 +35,10 @@ jobs:
           echo "REDIS_URL=${{ secrets.REDIS_URL }}" >> .env
           echo "REDIS_PORT=${{ secrets.REDIS_PORT }}" >> .env
           echo "GOOGLE_KEY=${{ secrets.GOOGLE_KEY }}" >> .env
+          echo "PORT=${{ secrets.PORT }}" >> .env
+          echo "PC_GAMER_IP=${{ secrets.PC_GAMER_IP }}" >> .env
+          echo "PC_GAMER_USER=${{ secrets.PC_GAMER_USER }}" >> .env
+          echo "YT_REDIRECT_URI=${{ secrets.YT_REDIRECT_URI }}" >> .env
   
       - name: 🚀 Run containers (Build & Run)
         run: |
