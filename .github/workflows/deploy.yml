@@ -15,14 +15,19 @@ jobs:
 
       - name: 🔐 Criar channels files dinamicamente
         run: |
-          mkdir -p config/channel/animacortes
+          # 1. Criar TODAS as pastas necessárias de uma vez (-p garante a árvore completa)
+          mkdir -p config/channel/animacortes/auth/youtube
+          mkdir -p config/channel/respawntv/auth/youtube # Supondo que o segundo canal tenha sua própria pasta
+          
+          # 2. Criar arquivos para animacortes
           echo '${{ secrets.ANIMACORTES_INFO_JSON }}' > config/channel/animacortes/info.json
           echo '${{ secrets.ANIMACORTES_YOUTUBE_AUTH_JSON }}' > config/channel/animacortes/auth/youtube/auth_youtube.json
           echo '${{ secrets.ANIMACORTES_AUTH_TOKEN }}' > config/channel/animacortes/auth/youtube/token.json
           
-          echo '${{ secrets.RESPAWNTV_INFO_JSON }}' > config/channel/animacortes/info.json
-          echo '${{ secrets.RESPAWNTV_YOUTUBE_AUTH_JSON }}' > config/channel/animacortes/auth/youtube/auth_youtube.json
-          echo '${{ secrets.RESPAWNTV_AUTH_TOKEN }}' > config/channel/animacortes/auth/youtube/token.json
+          # 3. Criar arquivos para respawntv
+          echo '${{ secrets.RESPAWNTV_INFO_JSON }}' > config/channel/respawntv/info.json
+          echo '${{ secrets.RESPAWNTV_YOUTUBE_AUTH_JSON }}' > config/channel/respawntv/auth/youtube/auth_youtube.json
+          echo '${{ secrets.RESPAWNTV_AUTH_TOKEN }}' > config/channel/respawntv/auth/youtube/token.json
   
       - name: 🔐 Criar arquivo .env dinamicamente
         run: |
