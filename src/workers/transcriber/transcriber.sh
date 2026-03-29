@@ -1,6 +1,6 @@
 #!/bin/bash
 # /home/leandro-novaes/Documents/clipmaker/src/scripts/remote_worker.sh
-
+SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=15"
 # --- CONFIGURAÇÕES ---
 PC_PROJECT_PATH="/home/leandro-novaes/Documents/video-workers"
 VIDEO_NAME=$1
@@ -9,7 +9,6 @@ PC_IP=$3
 PC_USER=$4
 
 # Opções para evitar travamentos de interação (yes/no)
-SSH_OPTS="-o StrictHostKeyChecking=no -o ConnectTimeout=10"
 
 echo "📦 [1/4] Criando ambiente remoto no PC Gamer..."
 ssh $SSH_OPTS $PC_USER@$PC_IP "mkdir -p $PC_PROJECT_PATH/artifacts/$VIDEO_NAME"

@@ -2,8 +2,7 @@
 
 # --- CONFIGURAÇÕES DE CONEXÃO ---
 PC_PROJECT_PATH="/home/leandro-novaes/Documents/video-workers"
-SSH_OPTS="-o StrictHostKeyChecking=no -o ConnectTimeout=15"
-
+SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=15"
 # --- ARGUMENTOS ---
 # $1: Nome do vídeo (ex: sidao_10_melhores)
 # $2: Caminho absoluto do vídeo no servidor (caso precise reenviar)
