@@ -10,10 +10,10 @@ const app = express();
 const httpServer = createServer(app);
 app.use(express.json());
 
-// Permite conexões de qualquer lugar (útil para o Tailscale)
 app.use(cors({
   origin: '*', 
-  methods: ['GET', 'POST']
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 // 1. Socket.io para Logs em tempo real

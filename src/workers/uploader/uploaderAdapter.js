@@ -28,7 +28,7 @@ class UploaderAdapter {
                     await this.upload(video, clip);
                 }
             }
-            await cleanupArtifacts(job.videoName);
+            await this.cleanupArtifacts(job.videoName);
         } catch (error) {
             console.error(`❌ Erro to laucnh videos to social media`);
             throw error;
