@@ -3,7 +3,7 @@ version: '3.8'
 services:
   app:
     build: .
-    user: "1000:1000"
+    user: "${UID:-1000}:${GID:-1000}"
     container_name: clipmaker_app
     restart: always
     ports:
