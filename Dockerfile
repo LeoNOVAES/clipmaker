@@ -27,6 +27,6 @@ COPY --from=builder /app/dist ./dist
 RUN npm install --production
 
 # Define a porta (ajuste se necessário)
-EXPOSE 3000
+EXPOSE 3001
 
 CMD ["npm", "start"]
