@@ -1,18 +1,24 @@
 FROM node:20-alpine
 
+RUN apk add --no-cache \
+    python3 \
+    py3-pip \
+    ffmpeg \
+    curl
+
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+RUN pip3 install --no-cache-dir yt-dlp
+
 WORKDIR /app
 
-# Copia apenas os arquivos de dependências primeiro (otimiza o cache do Docker)
 COPY package*.json ./
-
-# Instala apenas dependências de produção
 RUN npm install --production
 
-# Copia o restante dos arquivos (incluindo a pasta src, config, etc)
 COPY . .
 
-# Expõe a porta que seu app usa
+RUN mkdir -p artifacts
+
 EXPOSE 3000
 
-# Inicia o app direto da src
 CMD ["npm", "start"]
