@@ -12,8 +12,8 @@ jobs:
     steps:
       - name: 🧹 Fix Permissions
         run: |
-          sudo chown -R $USER:$USER /home/leandromaster/github/actions-runner-clipmaker/_work/clipmaker/clipmaker/
-        continue-on-error: true
+          # Isso limpa a pasta antes do checkout tentar mexer nela
+          sudo rm -rf ${{ github.workspace }}/artifacts || true
 
       - name: 📥 Downlaod last version
         uses: actions/checkout@v4
