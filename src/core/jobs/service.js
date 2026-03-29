@@ -18,8 +18,11 @@ const findById = (id) => {
     return Job.findById(id);
 }
 
+const findAll = () => {
+    return Job.find()
+}
 const findByIdAndUpdate = (id, update) => {
     return Job.findByIdAndUpdate(id, update);
 }
 
-module.exports = { saveJob, findById, findByIdAndUpdate }
+module.exports = { saveJob, findById, findByIdAndUpdate, findAll }

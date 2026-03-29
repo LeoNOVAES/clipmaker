@@ -5,7 +5,6 @@ const ChannelService = require('../core/channel/service');
 const fs = require('fs');
 const path = require('path');
 
-
 exports.startPipeline = async (req, res) => {
     try {
         const { url, videoName, language = 'pt', channelName } = req.body;
@@ -88,6 +87,11 @@ exports.publish = async (req, res) => {
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
+};
+
+exports.getJobs = async (req, res) => {
+    const jobs = await JobService.findAll();
+    res.json(jobs);
 };
 
 exports.getJobStatus = async (req, res) => {

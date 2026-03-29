@@ -36,5 +36,6 @@ router.post('/start-manual', upload.single('video'), videoController.uploadManua
 
 router.post('/publish', videoController.publish);
 router.get('/status/:id', videoController.getJobStatus);
+router.get('/jobs', videoController.getJobs);
 
 module.exports = router;
