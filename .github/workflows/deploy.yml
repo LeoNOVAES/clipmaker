@@ -15,7 +15,7 @@ jobs:
           # Isso limpa a pasta antes do checkout tentar mexer nela
           sudo rm -rf ${{ github.workspace }}/artifacts || true
           mkdir -p artifacts
-          sudo chown -R 1000:1000 artifacts
+          sudo chown -R $USER:$USER artifacts
           sudo chmod -R 775 artifacts
 
       - name: 📥 Downlaod last version
