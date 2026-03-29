@@ -15,7 +15,7 @@ jobs:
 
       - name: 🔐 Criar channels files dinamicamente
         run: |
-          mkdir -p config/channel/aniacortes
+          mkdir -p config/channel/animacortes
           echo '${{ secrets.ANIMACORTES_INFO_JSON }}' > config/channel/animacortes/info.json
           echo '${{ secrets.ANIMACORTES_YOUTUBE_AUTH_JSON }}' > config/channel/animacortes/auth/youtube/auth_youtube.json
           echo '${{ secrets.ANIMACORTES_AUTH_TOKEN }}' > config/channel/animacortes/auth/youtube/token.json
