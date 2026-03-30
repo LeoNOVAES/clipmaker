@@ -40,9 +40,8 @@ class UploaderAdapter {
 
         const localPath = path.join(__dirname, `../../artifacts/${videoName}`);
         try {
-            if (await fs.pathExists(localPath)) {
-                await fs.remove(localPath);
-                console.log(`✅ Artifacts locais removidos: ${localPath}`);
+            if (fs.existsSync(localPath)) {
+                fs.rmSync(localPath, { recursive: true, force: true });
             }
         } catch (err) {
             console.error(`❌ Erro ao apagar local: ${err.message}`);

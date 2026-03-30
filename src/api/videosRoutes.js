@@ -35,6 +35,7 @@ router.post('/start', videoController.startPipeline);
 router.post('/start-manual', upload.single('video'), videoController.uploadManualVideo);
 
 router.post('/publish', videoController.publish);
+router.post('/auth', videoController.authYoutube);
 router.get('/status/:id', videoController.getJobStatus);
 router.get('/jobs', videoController.getJobs);
 

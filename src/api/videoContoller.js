@@ -89,6 +89,23 @@ exports.publish = async (req, res) => {
     }
 };
 
+exports.authYoutube = async (req, res) => {
+    try {
+        const { channelName } = req.body;
+        if (!channelName) return res.status(400).json({ error: "channelName é obrigatória" });
+
+        const channel = await ChannelService.findByName(channelName);
+        const uploader = uploaderFactory('youtube', channel);
+        await uploader.createToken();
+
+        res.status(200).json({ 
+            message: 'auth tokenized'
+        });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
 exports.getJobs = async (req, res) => {
     const jobs = await JobService.findAll();
     res.json(jobs);

@@ -54,6 +54,17 @@ class YoutubeUploader extends UploaderAdapter {
         return res.data;
     }
 
+    async createToken() {
+        const channelAuthPath = path.join(__dirname, `../../../config/channels/${this._channel.id}/auth/youtube`);
+        const TOKEN_PATH = path.join(channelAuthPath, 'token.json');
+        const content = fs.readFileSync(path.join(channelAuthPath, 'auth_youtube.json'));
+        const credentials = JSON.parse(content);
+        const { client_secret, client_id, redirect_uris } = credentials.installed;
+        const oAuth2Client = new google.auth.OAuth2(client_id, client_secret, redirect_uris[0]);
+
+        await this.getNewToken(oAuth2Client, TOKEN_PATH);
+    }
+
     async getNewToken(oAuth2Client, TOKEN_PATH) {
         const authUrl = oAuth2Client.generateAuthUrl({ access_type: 'offline', scope: SCOPES });
         console.log('🔗 Authorize this app by visiting this url:', authUrl);
@@ -70,6 +81,5 @@ class YoutubeUploader extends UploaderAdapter {
             });
         });
     }
-
 }
 module.exports = YoutubeUploader;
