@@ -14,7 +14,7 @@ RUN apk add --no-cache \
 # 2. Instala o yt-dlp em um ambiente virtual para evitar conflitos
 RUN python3 -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
-RUN pip3 install --no-cache-dir yt-dlp
+RUN pip3 install --no-cache-dir --upgrade yt-dlp
 
 WORKDIR /app
 
