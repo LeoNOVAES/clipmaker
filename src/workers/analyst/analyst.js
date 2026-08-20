@@ -31,7 +31,7 @@ async function getViralClips(job, channel) {
                 5. category: Categoria ID (ex: 20 para Games, 22 para Pessoas/Vlogs, 27 para Educação).
     `;
     try {
-        const model = await genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+        const model = await genAI.getGenerativeModel({ model: "gemini-flash-latest" });
         const outputDir = path.join(__dirname, '../../../artifacts', job.videoName);
         const transcriptionData =  fs.readFileSync(path.join(outputDir, 'transcription.json'), 'utf8');
         const transcription = JSON.parse(transcriptionData);
