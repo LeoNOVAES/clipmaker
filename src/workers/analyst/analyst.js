@@ -15,6 +15,10 @@ const GEMINI_MODELS = (process.env.GEMINI_MODELS || "gemini-flash-latest")
     .map(m => m.trim())
     .filter(Boolean);
 
+if (GEMINI_MODELS.length === 1) {
+    console.warn(`⚠️ Only one Gemini model configured (${GEMINI_MODELS[0]}). Set GEMINI_MODELS with multiple models to enable fallback on 503/429 errors.`);
+}
+
 // Retries are per-model before falling back to the next model.
 const GEMINI_MAX_RETRIES = parseInt(process.env.GEMINI_MAX_RETRIES || "3", 10);
 const GEMINI_BASE_DELAY_MS = parseInt(process.env.GEMINI_BASE_DELAY_MS || "1000", 10);
