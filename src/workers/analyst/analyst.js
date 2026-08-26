@@ -1,11 +1,82 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 const fs = require('fs');
 const path = require("path");
+const { retryWithBackoff } = require("../../utils/retry");
 
 require('dotenv').config();
 
 const googleKey = process.env.GOOGLE_KEY;
 const genAI = new GoogleGenerativeAI(googleKey);
+
+// Models are tried in order when the previous one returns a transient error.
+// Configure via GEMINI_MODELS env var, comma-separated.
+const GEMINI_MODELS = (process.env.GEMINI_MODELS || "gemini-flash-latest")
+    .split(",")
+    .map(m => m.trim())
+    .filter(Boolean);
+
+// Retries are per-model before falling back to the next model.
+const GEMINI_MAX_RETRIES = parseInt(process.env.GEMINI_MAX_RETRIES || "3", 10);
+const GEMINI_BASE_DELAY_MS = parseInt(process.env.GEMINI_BASE_DELAY_MS || "1000", 10);
+const GEMINI_MAX_DELAY_MS = parseInt(process.env.GEMINI_MAX_DELAY_MS || "30000", 10);
+
+function isRetryableError(error) {
+    if (!error) return false;
+
+    // GoogleGenerativeAIFetchError exposes status / statusText
+    const status = error.status || error.statusCode;
+    if (status) {
+        // 429 Too Many Requests, 5xx Service Unavailable / Internal Server
+        return status === 429 || (status >= 500 && status < 600);
+    }
+
+    const message = (error.message || "").toLowerCase();
+    return (
+        message.includes("fetch") ||
+        message.includes("network") ||
+        message.includes("timeout") ||
+        message.includes("econnrefused") ||
+        message.includes("etimedout")
+    );
+}
+
+async function generateWithModel(modelName, prompt) {
+    const model = genAI.getGenerativeModel({ model: modelName });
+    const result = await model.generateContent(prompt);
+    return result.response.text();
+}
+
+async function generateWithRetryAndFallback(prompt) {
+    let lastError;
+
+    for (const modelName of GEMINI_MODELS) {
+        try {
+            const text = await retryWithBackoff(
+                () => generateWithModel(modelName, prompt),
+                {
+                    maxRetries: GEMINI_MAX_RETRIES,
+                    baseDelayMs: GEMINI_BASE_DELAY_MS,
+                    maxDelayMs: GEMINI_MAX_DELAY_MS,
+                    shouldRetry: isRetryableError,
+                    operationName: `Gemini ${modelName}`
+                }
+            );
+
+            // If we retried on a previous model and eventually succeeded,
+            // log which model worked.
+            if (modelName !== GEMINI_MODELS[0]) {
+                console.log(`✅ Gemini fallback succeeded with model: ${modelName}`);
+            }
+
+            return text;
+        } catch (error) {
+            lastError = error;
+            console.warn(`❌ Model ${modelName} failed after retries: ${error.message}`);
+        }
+    }
+
+    throw lastError;
+}
 
 async function getViralClips(job, channel) {
     const defaultPrompt = `
@@ -30,18 +101,19 @@ async function getViralClips(job, channel) {
                 4. reference: "Reference ${job.videoUrl}"
                 5. category: Categoria ID (ex: 20 para Games, 22 para Pessoas/Vlogs, 27 para Educação).
     `;
-    try {
-        const model = await genAI.getGenerativeModel({ model: "gemini-flash-latest" });
-        const outputDir = path.join(__dirname, '../../../artifacts', job.videoName);
-        const transcriptionData =  fs.readFileSync(path.join(outputDir, 'transcription.json'), 'utf8');
-        const transcription = JSON.parse(transcriptionData);
-        if (!fs.existsSync(path.join(outputDir, 'transcription.json'))) {
-            console.error("Trancrisionis required!");
-            return;
-        }
-        const fullText = transcription.map(t => `[${t.start}-${t.end}] ${t.text}`).join(' ');
-        const promptDesc = channel.prompt ?? defaultPrompt;
-        const prompt = `
+
+    const outputDir = path.join(__dirname, '../../../artifacts', job.videoName);
+    const transcriptionPath = path.join(outputDir, 'transcription.json');
+
+    if (!fs.existsSync(transcriptionPath)) {
+        throw new Error("Transcription is required for analysis!");
+    }
+
+    const transcriptionData = fs.readFileSync(transcriptionPath, 'utf8');
+    const transcription = JSON.parse(transcriptionData);
+    const fullText = transcription.map(t => `[${t.start}-${t.end}] ${t.text}`).join(' ');
+    const promptDesc = channel.prompt ?? defaultPrompt;
+    const prompt = `
                 ${promptDesc}
                 
                 --- FORMATO JSON ---
@@ -60,23 +132,19 @@ async function getViralClips(job, channel) {
                 Transcrição: ${fullText}
         `;
 
-        console.log("--- Gemini is identifying viral gold... ---");
+    console.log("--- Gemini is identifying viral gold... ---");
+    console.log(`--- Models in use: ${GEMINI_MODELS.join(", ")} ---`);
 
-        const result = await model.generateContent(prompt);
-        const response = result.response;
-        let text = response.text();
+    const text = await generateWithRetryAndFallback(prompt);
 
-        // Limpeza de Markdown caso o Gemini retorne com ```json ... ```
-        const cleanJson = text.replace(/```json|```/g, "").trim();
-        const clips = JSON.parse(cleanJson);
+    // Limpeza de Markdown caso o Gemini retorne com ```json ... ```
+    const cleanJson = text.replace(/```json|```/g, "").trim();
+    const clips = JSON.parse(cleanJson);
 
-        console.log("--- Viral Clips Found ---");
-        console.table(clips);
-        fs.writeFileSync(path.join(outputDir, 'selected_clips.json'), JSON.stringify(clips));
-        return clips;
-    } catch (error) {
-        console.error("Error with Gemini API:", error);
-    }
+    console.log("--- Viral Clips Found ---");
+    console.table(clips);
+    fs.writeFileSync(path.join(outputDir, 'selected_clips.json'), JSON.stringify(clips));
+    return clips;
 }
 
 module.exports = getViralClips;
