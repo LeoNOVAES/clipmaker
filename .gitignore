@@ -1,4 +1,15 @@
 node_modules/
 .env
+.env.*
+!.env.example
 artifacts/
 config/
+
+# Sensitive session files (YouTube cookies, credentials, keys)
+youtube-cookies.txt
+*.cookies.txt
+cookies.txt
+*.key
+*.pem
+credentials.json
+service-account.json

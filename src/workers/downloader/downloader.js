@@ -2,6 +2,27 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
+function buildYtDlpCommand(videoUrl, outputPath) {
+    const cookiesFile = process.env.YOUTUBE_COOKIES_FILE;
+    const cookiesFromBrowser = process.env.YOUTUBE_COOKIES_FROM_BROWSER;
+
+    let cmd = `yt-dlp -f "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]" --merge-output-format mp4 "${videoUrl}" -o "${outputPath}"`;
+
+    if (cookiesFile) {
+        if (!fs.existsSync(cookiesFile)) {
+            console.warn(`⚠️ YOUTUBE_COOKIES_FILE was set to "${cookiesFile}" but the file does not exist. Continuing without cookies.`);
+        } else {
+            cmd += ` --cookies "${cookiesFile}"`;
+            console.log(`🔐 Using YouTube cookies from: ${cookiesFile}`);
+        }
+    } else if (cookiesFromBrowser) {
+        cmd += ` --cookies-from-browser ${cookiesFromBrowser}`;
+        console.log(`🔐 Using YouTube cookies from browser: ${cookiesFromBrowser}`);
+    }
+
+    return cmd;
+}
+
 async function downloadVideo(job) {
     console.log('jobbbb ', job)
     console.log(`\n📥 Baixando vídeo da URL: ${job.videoUrl}`);
@@ -13,11 +34,13 @@ async function downloadVideo(job) {
     }
 
     try {
-        execSync(`yt-dlp -f "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]" --merge-output-format mp4 "${job.videoUrl}" -o "${outputPath}"`, { stdio: 'inherit' });
+        const command = buildYtDlpCommand(job.videoUrl, outputPath);
+        execSync(command, { stdio: 'inherit' });
         console.log(`✅ Download concluído e salvo como video.mp4 na pasta ${job.videoName}`);
     } catch (error) {
         console.error("❌ Erro ao baixar o vídeo:", error.message);
-        process.exit(1);
+        // Throw so BullMQ can retry the job instead of killing the whole worker.
+        throw new Error(`Failed to download video from ${job.videoUrl}: ${error.message}`);
     }
 }
 

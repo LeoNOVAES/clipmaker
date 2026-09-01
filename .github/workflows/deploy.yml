@@ -54,7 +54,13 @@ jobs:
           echo "PC_GAMER_IP=${{ secrets.PC_GAMER_IP }}" >> .env
           echo "PC_GAMER_USER=${{ secrets.PC_GAMER_USER }}" >> .env
           echo "YT_REDIRECT_URI=${{ secrets.YT_REDIRECT_URI }}" >> .env
-  
+          echo "YOUTUBE_COOKIES_FILE=/app/config/youtube-cookies.txt" >> .env
+
+      - name: 🔐 Criar arquivo de cookies do YouTube
+        run: |
+          mkdir -p config
+          echo '${{ secrets.YOUTUBE_COOKIES }}' > config/youtube-cookies.txt
+   
       - name: 🚀 Run containers (Build & Run)
         run: |
           # Sobe o stack usando o docker-compose
