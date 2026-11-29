@@ -5,7 +5,7 @@ services:
     build: .
     # Forçamos o usuário 1000:1000 para coincidir com o leandromaster do i5
     container_name: clipmaker_app
-    restart: always
+    restart: "no"
     ports:
       - "3001:3001"
     volumes:
@@ -31,7 +31,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: clipmaker_redis
-    restart: always
+    restart: "no"
     ports:
       - "6380:6379"
 
